@@ -31,6 +31,7 @@ concurrency:
 jobs:
   # Whether a pull request is one for the Mac at all (macOS minutes are the slow queue).
   gate:
+    if: github.repository == 'DuarteSantos8/openGym'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -81,7 +82,7 @@ jobs:
 
   simulator:
     needs: gate
-    if: needs.gate.outputs.run == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.gate.outputs.run == 'true')
     runs-on: macos-26
     # Room for the two picture steps' own limits (45 + 30 min) after setup and build (~15 min, up
     # to ~40 with every retry): they may end their step, never the job (a slow runner needs ~15 min
@@ -405,7 +406,7 @@ jobs:
   # The exercise media are left out of this build; the screenshots show placeholders.
   ui-tests:
     needs: gate
-    if: needs.gate.outputs.run == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.watch_only)
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.gate.outputs.run == 'true' && !(github.event_name == 'workflow_dispatch' && inputs.watch_only))
     runs-on: macos-26
     timeout-minutes: 60
     steps:
@@ -482,7 +483,7 @@ jobs:
   # repo's 180 px ones.
   device-archive:
     needs: gate
-    if: needs.gate.outputs.run == 'true' && github.event_name != 'pull_request'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.gate.outputs.run == 'true' && github.event_name != 'pull_request')
     runs-on: macos-26
     timeout-minutes: 60
     steps:

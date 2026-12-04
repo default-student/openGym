@@ -33,6 +33,7 @@ env:
 
 jobs:
   changes:
+    if: github.repository == 'DuarteSantos8/openGym'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -136,7 +137,7 @@ jobs:
 
   frontend:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.frontend == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -217,7 +218,7 @@ jobs:
 
   api:
     needs: changes
-    if: needs.changes.outputs.api == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.api == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -272,7 +273,7 @@ jobs:
 
   mcp:
     needs: changes
-    if: needs.changes.outputs.mcp == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.mcp == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -321,7 +322,7 @@ jobs:
   # Was its own workflow (catalogue.yml); here it reports into the one required check.
   catalogue:
     needs: changes
-    if: needs.changes.outputs.catalogue == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.catalogue == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -345,7 +346,7 @@ jobs:
   # Seconds, no npm install.
   routines:
     needs: changes
-    if: needs.changes.outputs.routines == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.routines == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -366,7 +367,7 @@ jobs:
   # caught the api image shipping without coach/: that image built perfectly and exited on boot.
   images:
     needs: changes
-    if: needs.changes.outputs.images == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.images == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -503,7 +504,7 @@ jobs:
   # also check the other distribution channels. The Android fork builds only its normal APK.
   android:
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: github.repository == 'DuarteSantos8/openGym' && (needs.changes.outputs.android == 'true')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -578,7 +579,7 @@ jobs:
   # One summary of the numbers of every suite that ran.
   report:
     needs: [frontend, api, mcp]
-    if: always() && !cancelled()
+    if: github.repository == 'DuarteSantos8/openGym' && (always() && !cancelled())
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -607,7 +608,7 @@ jobs:
   # skipped because nothing they check changed.
   tests-ok:
     needs: [changes, frontend, api, mcp, catalogue, routines, images, android]
-    if: always()
+    if: github.repository == 'DuarteSantos8/openGym' && (always())
     runs-on: ubuntu-latest
     timeout-minutes: 2
     steps:

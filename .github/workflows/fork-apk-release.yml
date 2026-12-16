@@ -3,7 +3,7 @@ name: Fork Android APK release
 on:
   workflow_dispatch:
   schedule:
-    - cron: '3 5 */2 * *'
+    - cron: '17 3 * * *'   # daily 03:17 UTC
 
 permissions:
   contents: write

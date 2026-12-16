@@ -18,7 +18,7 @@ want. Run them from the repository root with Node 22 unless noted.
 | `ci/fork-mr-pipelines.py` | GitLab mirror only: starts pipelines for merge requests from forks |
 | `fork-apk-release.py` | Resolves the latest stable upstream release and whether the fork APK workflow must merge or build |
 
-The fork APK workflow runs manually or at 05:03 UTC on odd-numbered days of the month (approximately every two days). It only acts in `default-student/openGym`, merges
+The fork APK workflow runs manually or once a day at 03:17 UTC. It only acts in `default-student/openGym`, merges
 the exact upstream release commit when its frontend version is newer, and restores the fork's complete
 `.github/workflows/` tree after a merge. A version with an APK is skipped; a release with no APK is
 reused for a retry. Resolver decision tests: `python3 scripts/test-fork-apk-release.py`.

@@ -18,10 +18,26 @@ want. Run them from the repository root with Node 22 unless noted.
 | `ci/fork-mr-pipelines.py` | GitLab mirror only: starts pipelines for merge requests from forks |
 | `fork-apk-release.py` | Resolves the latest stable upstream release and whether the fork APK workflow must merge or build |
 
-The fork APK workflow runs manually or once a day at 03:17 UTC. It only acts in `default-student/openGym`, merges
-the exact upstream release commit when its frontend version is newer, and restores the fork's complete
-`.github/workflows/` tree after a merge. A version with an APK is skipped; a release with no APK is
-reused for a retry. Resolver decision tests: `python3 scripts/test-fork-apk-release.py`.
+The fork APK workflow (`.github/workflows/fork-apk-release.yml`, the fork's only workflow) runs manually or
+every two days at 02:41 UTC. It only acts in `default-student/openGym` and merges the exact upstream
+release commit when its frontend version is newer. The fork owns `.github/workflows/`: the merge runs
+with `--no-commit` and puts that tree back to its pre-merge state, so upstream workflows never return.
+It builds only for a new version, a release without an APK, or code changes since the release's
+`Source commit` (changes under `.github/`, `docs/`, in `*.md` or to the fork pipeline scripts do not count). A conflict outside
+`.github/workflows/` creates the branch `sync-conflict/<tag>` and fails once; later runs skip that
+version with a warning until you merge by hand and delete the branch. Resolver decision tests:
+`python3 scripts/test-fork-apk-release.py`.
+
+After merging upstream by hand, reset the workflows to the fork state before committing:
+
+```sh
+git merge --no-commit --no-ff <upstream-tag>
+git rm -r -q -f --cached --ignore-unmatch .github/workflows && rm -rf .github/workflows
+git checkout HEAD -- .github/workflows
+git commit
+```
+
+If the merge is already committed, use `HEAD^1` instead of `HEAD` and finish with `git commit --amend`.
 
 ## Used when you change something
 

@@ -3,7 +3,8 @@ name: Fork Android APK release
 on:
   workflow_dispatch:
   schedule:
-    - cron: '17 3 * * *'   # daily 03:17 UTC
+    # Every two days, staggered with the other forks, never on the full hour.
+    - cron: '41 2 2-30/2 * *'
 
 permissions:
   contents: write
@@ -18,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
-      build: ${{ steps.resolve.outputs.build }}
+      build: ${{ steps.push.outputs.build || steps.resolve.outputs.build }}
       source_sha: ${{ steps.push.outputs.source_sha || steps.resolve.outputs.source_sha }}
       version: ${{ steps.resolve.outputs.version }}
       merge_tag: ${{ steps.resolve.outputs.merge_tag }}
@@ -41,16 +42,34 @@ jobs:
         if: steps.resolve.outputs.merge_tag != ''
         env:
           EXPECTED_VERSION: ${{ steps.resolve.outputs.version }}
+          MERGE_TAG: ${{ steps.resolve.outputs.merge_tag }}
+          UPSTREAM_SHA: ${{ steps.resolve.outputs.upstream_sha }}
         run: |
           set -euo pipefail
+          MARKER="sync-conflict/$MERGE_TAG"
+          if git ls-remote --exit-code --heads origin "refs/heads/$MARKER" >/dev/null; then
+            echo "::warning::Upstream $MERGE_TAG has a known merge conflict (branch $MARKER). Resolve it by hand; skipping merge and build."
+            echo "build=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           PRE_MERGE_SHA="$(git rev-parse HEAD)"
-          git merge --no-ff --no-edit "${{ steps.resolve.outputs.upstream_sha }}" || { git merge --abort; echo '::error::Upstream merge conflict; main was not pushed.'; exit 1; }
-          # Keep the fork-owned workflows intact so an upstream workflow change cannot
-          # remove repository guards, secret handling, or release publication policy.
-          git restore --source "$PRE_MERGE_SHA" --staged --worktree -- .github/workflows
-          if ! git diff --cached --quiet; then git commit -m "Preserve fork workflows after upstream merge"; fi
+          git merge --no-commit --no-ff "$UPSTREAM_SHA" || true
+          git rev-parse -q --verify MERGE_HEAD >/dev/null || { echo '::error::Upstream merge did not start; main was not pushed.'; exit 1; }
+          # The fork owns .github/workflows/: drop every upstream change there, including
+          # new files and modify/delete conflicts, and keep the exact pre-merge tree.
+          git rm -r -q -f --cached --ignore-unmatch -- .github/workflows
+          rm -rf .github/workflows
+          git checkout "$PRE_MERGE_SHA" -- .github/workflows
+          if [ -n "$(git ls-files -u)" ]; then
+            git ls-files -u | cut -f2 | sort -u
+            git merge --abort
+            git push origin "$PRE_MERGE_SHA:refs/heads/$MARKER"
+            echo "::error::Upstream $MERGE_TAG conflicts outside .github/workflows/. Marker branch $MARKER created; later runs skip this version. Fix by hand: git fetch upstream tag $MERGE_TAG && git merge --no-commit --no-ff $MERGE_TAG, resolve, then git checkout $PRE_MERGE_SHA -- .github/workflows (and git rm upstream-only workflow files), commit, push main, delete the marker branch and run the workflow manually."
+            exit 1
+          fi
+          git commit --no-edit
           python3 -c 'import json, os; assert json.load(open("frontend/package.json"))["version"] == os.environ["EXPECTED_VERSION"], "Merged version differs from selected release"'
           git push origin HEAD:main
           echo "source_sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -120,14 +139,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          set -euo pipefail
           TAG="v$APK_VERSION"
+          SOURCE_SHA="${{ needs.resolve.outputs.source_sha }}"
+          # The "Source commit" line tells later runs which commit this APK was built from.
+          NOTES="Normal sideloaded Android APK for the openGym fork. This release contains one APK built by the fork pipeline.
+
+          Source commit: $SOURCE_SHA"
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             gh release upload "$TAG" "$APK_PATH" "$APK_SHA_PATH" --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --notes "$NOTES"
           else
             gh release create "$TAG" "$APK_PATH" "$APK_SHA_PATH" \
               --repo "$GITHUB_REPOSITORY" \
               --target "${{ needs.resolve.outputs.source_sha }}" \
               --title "openGym LH $APK_VERSION" \
-              --notes "Normal sideloaded Android APK for the openGym fork. This release contains one APK built by the fork pipeline." \
+              --notes "$NOTES" \
               --latest
           fi

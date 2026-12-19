@@ -39,30 +39,6 @@ def resolve(local_version, releases, target_version, fork_release, upstream_sha=
             "upstream_sha": upstream_sha if merge_tag else ""}
 
 
-SOURCE_COMMIT = re.compile(r"^Source commit: ([0-9a-f]{40})$", re.MULTILINE)
-# Paths whose changes alone never justify a new APK build (workflow, docs, this pipeline).
-NON_CODE_PATHS = [".", ":!.github", ":!*.md", ":!docs",
-                  ":!scripts/fork-apk-release.py", ":!scripts/test-fork-apk-release.py"]
-
-
-def release_source_sha(fork_release, tag):
-    """Commit the existing fork APK was built from: release notes first, then the tag."""
-    match = SOURCE_COMMIT.search((fork_release or {}).get("body") or "")
-    if match:
-        return match.group(1)
-    result = subprocess.run(["git", "rev-parse", "--verify", "--quiet", f"refs/tags/{tag}^{{commit}}"],
-                            text=True, capture_output=True)
-    return result.stdout.strip() if result.returncode == 0 else ""
-
-
-def code_changed_since(sha):
-    """True when HEAD differs from sha outside workflows and docs."""
-    if not sha or subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True).returncode:
-        print(f"::warning::Release source commit {sha or '(unknown)'} not found; skipping the code-change check")
-        return False
-    return subprocess.run(["git", "diff", "--quiet", sha, "HEAD", "--", *NON_CODE_PATHS]).returncode != 0
-
-
 def api_json(endpoint, paginate=False):
     args = ["gh", "api"] + (["--paginate", "--jq", ".[] | @json"] if paginate else []) + [endpoint]
     result = subprocess.run(args, check=True, text=True, capture_output=True)
@@ -98,11 +74,6 @@ def main():
                 raise
         result = resolve(local_version, upstream, target_version, fork_release, upstream_sha)
         result["source_sha"] = subprocess.run(["git", "rev-parse", "HEAD"], check=True, text=True, capture_output=True).stdout.strip()
-        if result["build"] == "false" and not result["merge_tag"]:
-            release_sha = release_source_sha(fork_release, f"v{target_version}")
-            if code_changed_since(release_sha):
-                print(f"Code changed since the release source commit {release_sha}; rebuilding v{target_version}")
-                result["build"] = "true"
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             for key, value in result.items():
                 output.write(f"{key}={value}\n")

@@ -22,8 +22,8 @@ The fork APK workflow (`.github/workflows/fork-apk-release.yml`, the fork's only
 every two days at 02:41 UTC. It only acts in `default-student/openGym` and merges the exact upstream
 release commit when its frontend version is newer. The fork owns `.github/workflows/`: the merge runs
 with `--no-commit` and puts that tree back to its pre-merge state, so upstream workflows never return.
-It builds only for a new version, a release without an APK, or code changes since the release's
-`Source commit` (changes under `.github/`, `docs/`, in `*.md` or to the fork pipeline scripts do not count). A conflict outside
+It builds only for a new upstream version or a release without an APK; a version with an APK is
+skipped. If a build fails, start the workflow again by hand; it reuses the release without an APK. A conflict outside
 `.github/workflows/` creates the branch `sync-conflict/<tag>` and fails once; later runs skip that
 version with a warning until you merge by hand and delete the branch. Resolver decision tests:
 `python3 scripts/test-fork-apk-release.py`.

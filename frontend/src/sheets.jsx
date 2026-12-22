@@ -93,7 +93,7 @@ import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, 
 import { nextStep } from './lib/weight-step.js'
 import { mergeSlotEdit } from './lib/slot-edit.ts'
 import { policyFor, profileRule, defaultIncrement, weightIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps } from './lib/progression.ts'
-import { spreadTargets, spreadNames, spreadProgression } from './lib/progression-spread.ts'
+import { spreadTargets, spreadNames, spreadProgression, isProgShared, withProgShared, seedShared } from './lib/progression-spread.ts'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights, backoffPctAt, BACKOFF_PCT_MIN, BACKOFF_PCT_MAX } from './lib/backoff.js'
 import { isTmPolicy, tmParams, TM_DEFAULTS, TM_FACTOR } from './lib/training-max.ts'
@@ -1847,6 +1847,10 @@ export const exerciseHistorySheet = exId => ui().openSheet(close => <ExerciseHis
 // One routine or several (#1466, thanks @devcoons, whose #1134 had the idea of copying an
 // exercise between routines): tap the routines to tick them, then one settings sheet, and the
 // same sets, reps and weight go into each. New routine still starts one straight away.
+// An exercise that keeps one progression in every routine (lib/progression-spread.ts): its
+// settings sheet opens on that progression, and what it saves goes to the slots the exercise
+// already has as well as to the new ones (ExConfig saveAs). The sheet shows no switch here, so
+// the choice itself is neither set nor taken away.
 function AddToRoutine({ ex, close }) {
   const st = useStore(s => s.S)
   const [picked, setPicked] = useState([])
@@ -2795,7 +2799,15 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
   // or timed like any other (#678). A saved duration/speed plan keeps its cardio form even after
   // the catalogue moved its exercise out of cardio (jumping jacks, #717).
   const speedUnit = speedUnitOf(st)
-  const seedStored = existing || initial || pickedExerciseConfig(ex.id, undefined, live)
+  // A slot being added to the plan (the button then reads "Add to routine": no slot yet, nothing
+  // handed over to start from, and not a workout's sheet, which names what it saves) starts from
+  // the exercise's shared progression where it keeps one in every routine (lib/progression-spread.ts
+  // seedShared): the sheet opens on the rule, step and range the other slots run. What is saved
+  // here is then what counts, for the new slot and for the others (saveAs below). Not shared, or
+  // no slot planned the same way: the usual start.
+  const addsSlot = !existing && !initial && !saveLabel && !keepOnClose
+  const ownStart = () => pickedExerciseConfig(ex.id, undefined, live)
+  const seedStored = existing || initial || (addsSlot && seedShared(live.routines, live.progShared, ex.id, ownStart(), routine, profileRule(live))) || ownStart()
   const seed = viewTarget(live, ex.id, seedStored)
   const cardioEx = isCardio(ex.id) || modeOf({ ...seed, id: ex.id }) === 'cardio'
   const [c, setDraft] = useState(() => {
@@ -2909,35 +2921,78 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       ? { ...next, ...normalizeRepRange(next.reps, next.repsMin, isPerSide(next) ? 2 : 1) }
       : next
   })
-  // The same exercise elsewhere in the plan (lib/progression-spread.ts, #1561): in the routine
-  // editor the progression saved here can be copied to its other slots, once, on Save. The slot
-  // being edited (`slot`, its index in `routine`) is not one of them.
+  // The same exercise elsewhere in the plan (lib/progression-spread.ts, #1561, #2019): an exercise
+  // can be told to keep one progression in every routine. That is the exercise's own lasting
+  // choice (S.progShared), made with the switch on this sheet in the routine editor. The switch
+  // is part of the sheet's draft: it opens at what is stored and is written on Save. The slot
+  // being edited (`slot`, its index in `routine`) is not one of the slots the row names.
+  //
+  // Nothing keeps the slots the same by itself: the store copies nothing. The copy is made here,
+  // on Save, where the source is plain: the sheet wins. Whenever this sheet saves a slot of an
+  // exercise whose choice is on, what it saved goes to every other slot of the exercise that is
+  // planned the same way, on every save, whether the progression was changed here or not. A slot
+  // that the Coach, an import, a programme, an older app or the API left different is brought back
+  // into line by the next save of the exercise's sheet, and not before.
   const skipSlot = routine && Number.isInteger(slot) ? { rid: routine.id, index: slot } : null
-  const spreadOffered = !!(backupsEditable && routine && !ruleless && !pyramid && (POLICIES_FOR[mode] || []).length > 1)
+  // A progression there is to share: a rule to pick in this mode, and not a pyramid.
+  const shareable = !ruleless && !pyramid && (POLICIES_FOR[mode] || []).length > 1
+  const spreadOffered = !!(backupsEditable && routine && shareable)
   const spreadTo = spreadOffered ? spreadTargets(live.routines, ex.id, mode, skipSlot, perSide) : []
   const spreadPlaces = list => spreadNames(list, t('Routine')).join(', ')
-  const [spread, setSpread] = useState(false)
+  const [spread, setSpread] = useState(() => isProgShared(live.progShared, ex.id))
   // Back in the profile's unit, a number shown and left alone kept exactly as it was stored.
   const saveAs = out => {
-    const stored = storedTarget(useStore.getState().S, ex.id, out, seedStored)
+    const before = useStore.getState().S
+    const stored = storedTarget(before, ex.id, out, seedStored)
+    // The switch counts only while its row is on the sheet: a sheet without the row neither sets
+    // the choice nor takes it away.
+    const offered = spreadTo.length > 0
+    // The slots a copy is announced for: the ones in the plan before this save, the saved one
+    // left out. Their places are those the row showed, which a save does not move (a new slot
+    // goes to the end of its routine).
+    const others = offered || !addsSlot ? spreadTo : spreadTargets(before.routines, ex.id, mode, null, perSide)
+    const slotsIn = s => (s.routines || []).reduce((n, r) => n + (r.ex || []).filter(e => e && e.id === ex.id).length, 0)
     onSave(stored)
-    if (!spread || !spreadTo.length) return
-    // After the slot itself is saved, from the plan as it is now: the slot's own routine (its
-    // rule may have changed since the sheet opened) and the profile's rule. Only when the save
-    // landed: a replace gives up when a sync changed the slot under the open sheet, and what was
-    // never saved is not copied either.
+    // After the slot itself is saved, from the plan as it is now. Only when the save landed: a
+    // replace gives up when a sync changed the slot under the open sheet, and what was never
+    // saved is neither copied nor a reason to change the choice.
     const now = useStore.getState().S
-    const ownOf = s => (s.routines || []).find(x => x.id === routine.id)
+    const ownOf = s => (routine ? (s.routines || []).find(x => x.id === routine.id) : null)
     const own = ownOf(now)
-    const landed = own && (skipSlot ? own.ex?.[skipSlot.index]?.id === ex.id : (own.ex || []).some(e => e && e.id === ex.id))
+    const landed = skipSlot ? own?.ex?.[skipSlot.index]?.id === ex.id
+      : addsSlot ? slotsIn(now) > slotsIn(before)
+      : !!own && (own.ex || []).some(e => e && e.id === ex.id)
     if (!landed) return
+    const kept = isProgShared(now.progShared, ex.id)
+    // Switched off: the choice goes, and this save stays where it is.
+    if (offered && !spread) {
+      if (kept) update(s => { s.progShared = withProgShared(s.progShared, ex.id, false) })
+      return
+    }
+    // The copy is made with the switch on, and on a sheet that does not show the row when the
+    // choice is on and the sheet adds a slot: "Add to my plan" on an exercise's page (AddToRoutine
+    // above) has no routine editor around it, and the slots it adds are slots of that exercise
+    // like any other. Any other sheet without the row (a workout's, a backup's plan) copies nothing.
+    if (!(offered ? spread : kept && addsSlot && shareable)) return
+    // From the saved slot's own routine as it is now (its rule may have changed since the sheet
+    // opened) and the profile's rule. A sheet without a routine (several routines ticked, or a
+    // new one) shows the profile's rule for a slot that picked none, and that is the rule copied.
+    // No slot is left out: the saved one, and each slot just added, gets its rule written out in
+    // the same change where it had none, so it does not follow its routine's rule away from the
+    // others later. Nothing else on it changes: it already says what the sheet saved.
     // Tried on a copy first: slots that already say the same are left alone, and a plan that is
     // not changed is not written, stamped or synced.
-    const copy = s => spreadProgression(s.routines, ex.id, stored, ownOf(s) || own, profileRule(s), skipSlot)
-    if (!copy({ ...now, routines: JSON.parse(JSON.stringify(now.routines || [])) }).length) return
+    const copy = s => spreadProgression(s.routines, ex.id, stored, ownOf(s) || own, profileRule(s))
+    const copies = copy({ ...now, routines: JSON.parse(JSON.stringify(now.routines || [])) }).length > 0
+    if (!copies && kept) return
     let copied = []
-    update(s => { copied = copy(s) })
-    if (copied.length) toast(t('Progression copied to {0}.', spreadPlaces(copied)))
+    update(s => {
+      if (!kept) s.progShared = withProgShared(s.progShared, ex.id, true)
+      if (copies) copied = copy(s)
+    })
+    // Named in the toast: the other slots this save changed, not the saved one.
+    const reached = copied.filter(x => others.some(o => o.rid === x.rid && o.index === x.index))
+    if (reached.length) toast(t('Progression copied to {0}.', spreadPlaces(reached)))
   }
   const save = () => {
     if (progressionStepInvalid) return
@@ -3524,10 +3579,12 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {pyramid
       ? <div className="small dim" style={{ marginBottom: 18 }}>{t('Weight is up to you: pyramid sets are not progressed automatically.')}</div>
       : <ProgressionFields ex={ex} mode={mode} c={c} setC={setC} routine={routine} unit={st.unit} perSide={perSide} bw={bw} fallback={profileRule(st)} freestyle={routine ? false : freestyle} />}
-    {/* Off each time the sheet opens: a copy over other routines is asked for, never remembered. */}
+    {/* The exercise's own choice, kept until it is switched off here (S.progShared): the sheet
+        opens with it as it is stored, and Save writes it with the rest. While it is on, every
+        save of this sheet copies what it saved to the routines named (saveAs). */}
     {spreadTo.length > 0 && <div className="sect-b" style={{ marginBottom: 18 }}>
       <Row icon="copy" iconTint="var(--acc)" title={t('Use in other routines too')}
-        subtitle={t('Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.', spreadPlaces(spreadTo))}>
+        subtitle={t('Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.', spreadPlaces(spreadTo))}>
         <Switch checked={spread} onChange={v => setSpread(!!v)} />
       </Row>
     </div>}

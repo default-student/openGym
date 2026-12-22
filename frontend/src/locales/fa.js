@@ -6141,6 +6141,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "برای توانبخشی و حرکت کنترل‌شده: در هر تکرار در وضعیت بمان. 0 یعنی خاموش.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "در روتین‌های دیگر هم استفاده شود",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "قانون، گام و بازه تکرار را در {0} کپی می‌کند. ست‌ها، وزن و استراحت‌ها آنجا همان‌طور می‌مانند.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "روشن می‌ماند. آن‌وقت قانون، گام و بازه تکرار در {0} هم اعمال می‌شوند. ست‌ها، وزن و استراحت‌ها آنجا همان‌طور می‌مانند.",
   "Progression copied to {0}.": "پیشرفت در {0} کپی شد.",
 }

@@ -457,6 +457,38 @@ test('bandEx is stamped per exercise and stale unstamped values revert per key',
   assert.equal(writer.bandEx['0043'], false);
 });
 
+test('progShared is stamped per exercise and a stale unstamped flag does not undo a removal', () => {
+  let cur = stored();
+  cur.progShared = { '0043': true };
+  cur.edited = { ...cur.edited, 'progShared.0043': NOW - 4000 };
+  const older = clone(cur);
+  older.edited = { ...older.edited, 'progShared.0043': NOW - 8000 };
+
+  // App switches 0043 off: the entry goes (records prior true)
+  const app = clone(cur);
+  app.progShared = {};
+  app.edited = { ...app.edited, 'progShared.0043': NOW - 1000 };
+  stampPut(clone(cur), app, { overRead: true, stamped: true, now: NOW - 1000 });
+  cur = app;
+
+  // API/unstamped client adds 0025 on the copy it read and sends a stale 0043
+  const writer = clone(older);
+  writer.progShared = { '0043': true, '0025': true };
+  stampPut(clone(cur), writer, { overRead: true, stamped: false, now: NOW });
+  assert.equal(writer.edited.progShared, undefined);
+  assert.ok(writer.edited['progShared.0025'] >= NOW);
+  assert.deepEqual(writer.progShared, { '0025': true });
+
+  // The same client switching 0025 off again is a removal of its own, stamped per key
+  const cur2 = clone(writer);
+  const off = clone(writer);
+  off.progShared = {};
+  stampPut(cur2, off, { overRead: true, stamped: false, now: NOW + 1000 });
+  assert.equal(off.edited.progShared, undefined);
+  assert.ok(off.edited['progShared.0025'] >= NOW + 1000);
+  assert.deepEqual(off.progShared, {});
+});
+
 test('highestStamp reads bodyweight and measurements entry timestamps', () => {
   assert.equal(highestStamp({ bodyweight: [{ d: '2026-10-01', w: 80, t: 15 }] }), 15);
   assert.equal(highestStamp({ measurements: [{ d: '2026-10-02', waist: 80, t: 22 }] }), 22);

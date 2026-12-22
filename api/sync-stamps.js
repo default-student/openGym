@@ -70,8 +70,9 @@ const OWN_MERGE = new Set([
   'exWeights', 'balanceOverrides', 'loadKind', 'plates', 'dbLoad', 'dumbbells', 'stackWeights', 'exUnit', 'dayNotes', 'dayPhotos', 'exMerged', 'exGym', 'sessionTargets', 'exMedia', 'recoverySessions', 'gymNotes', 'journalFolders', 'dayForm', 'activities',
 ]);
 // `modules` (frontend lib/modules.js) per module, `bandEx` (frontend lib/bands.js) per exercise,
+// `progShared` (frontend lib/progression-spread.ts) per exercise too,
 // `dayPlanIds` (frontend lib/day-pick.ts) per date like dayPlan, as the app stamps them.
-const PER_KEY = new Set(['week', 'dayPlan', 'dayPlanIds', 'exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx']);
+const PER_KEY = new Set(['week', 'dayPlan', 'dayPlanIds', 'exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx', 'progShared']);
 // The maps whose every entry carries its own edit time (sync-merge.js STAMPED_MAPS): merged per
 // key by the app, so never stamped here as a whole setting. dayNotes is a note per day off,
 // dayPhotos a progress photo filed under a day (#557), one entry per photo.

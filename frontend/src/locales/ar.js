@@ -6230,6 +6230,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "لإعادة التأهيل والتمارين المضبوطة: توقف في الوضعية في كل تكرار. 0 يعني إيقاف.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "استخدمه في روتينات أخرى أيضًا",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "ينسخ القاعدة والخطوة ونطاق التكرارات إلى {0}. تبقى المجموعات والوزن والراحة كما هي هناك.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "يبقى مفعّلًا. عندها تنطبق القاعدة والخطوة ونطاق التكرارات في {0} أيضًا. تبقى المجموعات والوزن والراحة كما هي هناك.",
   "Progression copied to {0}.": "تم نسخ التدرّج إلى {0}.",
 }

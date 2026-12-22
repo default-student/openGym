@@ -503,7 +503,7 @@ const RESET_LISTS: Record<string, (x: Item) => unknown> = {
   workouts: workoutKey, routines: x => x?.id, customEx: x => x?.id, bodyweight: bodyweightKey,
   measurements: bodyweightKey, gymCards: x => x?.id, equipProfiles: x => x?.id, favEx: x => x,
 }
-const RESET_MAPS = ['exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'bandEx', ...STAMPED_MAPS]
+const RESET_MAPS = ['exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'bandEx', 'progShared', ...STAMPED_MAPS]
 /** An entry's name in resetIds: a workout's id (or day and start), a weigh-in's day and time, … */
 export const entryKey = (field: string, x: Item): string => String(RESET_LISTS[field]!(x))
 // Per field, the most names a reset keeps — far more workouts than anyone logs, and a bound on
@@ -567,6 +567,7 @@ export function sinceReset(S: SyncDoc, at: number, ids: ResetIds | null | undefi
     out.programmes = {}
     out.barWeights = {}
     out.bandEx = {}
+    out.progShared = {}
     for (const f of STAMPED_MAPS) {
       out[f] = Object.fromEntries(Object.entries(isMap(S[f]) ? S[f] : {}).filter(([, v]) => after(stampOf(v))))
     }
@@ -731,9 +732,11 @@ const OWN_MERGE = new Set<string>([
 // `modules` (lib/modules.js): one switch per feature area, so Body off on the phone and Seasonal off
 // on the laptop both hold.
 // bandEx (lib/bands.js): which exercises use bands, per exercise like exNotes.
+// progShared (lib/progression-spread.ts): which exercises keep one progression in every routine,
+// per exercise as well. Switched off takes the entry away, and that removal is stamped like a change.
 // dayPlanIds (lib/day-pick.ts): a date's combined pick, per date like dayPlan, which one pick
 // writes in the same change, so both carry one stamp and the same copy wins both.
-const PER_KEY = new Set<string>(['week', 'dayPlan', 'dayPlanIds', 'exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx'])
+const PER_KEY = new Set<string>(['week', 'dayPlan', 'dayPlanIds', 'exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx', 'progShared'])
 // The order of the routines, as the list shows them, is a choice of its own (`edited.routineOrder`):
 // a reorder on one device was lost to the other's whole copy whenever that one was newer.
 export const ORDER_KEY = 'routineOrder'
@@ -961,7 +964,7 @@ export function mergeStates(a0: SyncDoc | null | undefined, b0: SyncDoc | null |
     if (kept) out.exWeights[id] = clone(kept)
     else delete out.exWeights[id]
   }
-  for (const f of ['exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx']) {
+  for (const f of ['exNotes', 'barWeights', 'exAliases', 'exShownName', 'programmes', 'modules', 'bandEx', 'progShared']) {
     if (n[f] || o[f]) out[f] = clone({ ...(o[f] || {}), ...(n[f] || {}) })
   }
   // The plate-loading choices (lib/plates.js) are stamped the same way: an exercise's loading and

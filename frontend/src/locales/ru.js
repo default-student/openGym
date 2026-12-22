@@ -6179,6 +6179,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Для реабилитации и контролируемой работы: замирай в позиции на каждом повторе. 0 = выкл.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Использовать и в других программах",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Копирует правило, шаг и диапазон повторов в {0}. Подходы, вес и отдых там остаются как есть.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Остаётся включённым. Правило, шаг и диапазон повторов тогда действуют и в {0}. Подходы, вес и отдых там остаются как есть.",
   "Progression copied to {0}.": "Прогрессия скопирована в {0}.",
 }

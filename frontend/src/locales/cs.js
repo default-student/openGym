@@ -6141,6 +6141,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Pro rehabilitaci a kontrolovaný pohyb: v každém opakování zůstaň v pozici. 0 je vypnuto.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Použít i v dalších rutinách",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Zkopíruje pravidlo, krok a rozsah opakování do {0}. Série, váha a pauzy tam zůstanou, jak jsou.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Zůstane zapnuté. Pravidlo, krok a rozsah opakování pak platí i v {0}. Série, váha a pauzy tam zůstanou, jak jsou.",
   "Progression copied to {0}.": "Progrese zkopírována do {0}.",
 }

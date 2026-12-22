@@ -6140,6 +6140,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Untuk rehabilitasi dan gerakan terkontrol: diam di posisi pada tiap repetisi. 0 berarti mati.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Gunakan juga di rutinitas lain",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Menyalin aturan, langkah, dan rentang repetisi ke {0}. Set, beban, dan istirahat di sana tetap seperti semula.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Tetap aktif. Aturan, langkah, dan rentang repetisi lalu berlaku juga di {0}. Set, beban, dan istirahat di sana tetap seperti semula.",
   "Progression copied to {0}.": "Progresi disalin ke {0}.",
 };

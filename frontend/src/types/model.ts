@@ -199,6 +199,8 @@ export interface State {
   newExDefaults?: { sets?: unknown; reps?: unknown; sec?: unknown; [key: string]: unknown } | null
   /** The standing note per exercise id (exNoteFor). */
   exNotes?: Record<string, string | undefined>
+  /** Exercises whose progression is kept the same in every routine, by id; off has no entry (lib/progression-spread.ts). */
+  progShared?: Record<string, boolean>
   /** The effort scale logged: 'rir', 'rpe' or 'none' (lib/history/effort.ts effortOf). */
   effort?: string
   /** Before `effort`: the RIR column on or off. */

@@ -6203,6 +6203,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Per a rehabilitació i treball controlat: queda’t a la posició a cada repetició. 0 és desactivat.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Fes-ho servir també en altres rutines",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Copia la regla, el pas i el rang de repeticions a {0}. Les sèries, el pes i els descansos d’allà es queden com estan.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Es queda activat. Aleshores la regla, el pas i el rang de repeticions també s’apliquen a {0}. Les sèries, el pes i els descansos d’allà es queden com estan.",
   "Progression copied to {0}.": "Progressió copiada a {0}.",
 }

@@ -6186,6 +6186,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "สำหรับกายภาพบำบัดและการฝึกแบบควบคุม: ค้างในท่าทุกครั้ง 0 คือปิด",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "ใช้ในรูทีนอื่นด้วย",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "คัดลอกกฎ ขั้น และช่วงจำนวนครั้งไปยัง {0} เซ็ต น้ำหนัก และการพักที่นั่นยังคงเดิม",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "เปิดค้างไว้ กฎ ขั้น และช่วงจำนวนครั้งจะมีผลใน {0} ด้วย เซ็ต น้ำหนัก และการพักที่นั่นยังคงเดิม",
   "Progression copied to {0}.": "คัดลอกโปรเกรสชันไปยัง {0} แล้ว",
 }

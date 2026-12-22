@@ -6115,6 +6115,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Til genoptræning og kontrolleret arbejde: bliv i positionen i hver gentagelse. 0 er slået fra.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Brug også i andre rutiner",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Kopierer reglen, trinnet og gentagelsesintervallet til {0}. Sæt, vægt og pauser forbliver som de er der.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Forbliver slået til. Reglen, trinnet og gentagelsesintervallet gælder så også i {0}. Sæt, vægt og pauser forbliver som de er der.",
   "Progression copied to {0}.": "Progression kopieret til {0}.",
 }

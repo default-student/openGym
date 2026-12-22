@@ -6081,6 +6081,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "לשיקום ולעבודה מבוקרת: עצור בתנוחה בכל חזרה. 0 זה כבוי.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "להשתמש גם בשגרות אחרות",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "מעתיק את הכלל, הצעד וטווח החזרות אל {0}. הסטים, המשקל והמנוחות שם נשארים כמו שהם.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "נשאר פעיל. הכלל, הצעד וטווח החזרות חלים אז גם ב-{0}. הסטים, המשקל והמנוחות שם נשארים כמו שהם.",
   "Progression copied to {0}.": "ההתקדמות הועתקה אל {0}.",
 }

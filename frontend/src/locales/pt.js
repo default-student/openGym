@@ -6175,6 +6175,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Para reabilitação e trabalho controlado: fica na posição em cada repetição. 0 desliga.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Usar também noutras rotinas",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Copia a regra, o passo e o intervalo de repetições para {0}. As séries, o peso e os descansos lá ficam como estão.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Fica ligado. A regra, o passo e o intervalo de repetições passam então a valer também em {0}. As séries, o peso e os descansos lá ficam como estão.",
   "Progression copied to {0}.": "Progressão copiada para {0}.",
 }

@@ -6106,6 +6106,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "リハビリやコントロール重視の練習に：各レップでその姿勢で止まります。0でオフ。",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "他のルーティンにも使う",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "ルール、ステップ、レップ範囲を{0}にコピーします。そちらのセット、重量、休憩はそのままです。",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "オンのままになります。ルール、ステップ、レップ範囲は{0}にも適用されます。そちらのセット、重量、休憩はそのままです。",
   "Progression copied to {0}.": "プログレッションを{0}にコピーしました。",
 }

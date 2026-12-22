@@ -6081,6 +6081,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Kuntoutukseen ja hallittuun liikkeeseen: pysähdy asentoon joka toistossa. 0 on pois.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Käytä myös muissa rutiineissa",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Kopioi säännön, askeleen ja toistoalueen kohteeseen {0}. Sarjat, paino ja tauot pysyvät siellä ennallaan.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Pysyy päällä. Sääntö, askel ja toistoalue pätevät silloin myös kohteessa {0}. Sarjat, paino ja tauot pysyvät siellä ennallaan.",
   "Progression copied to {0}.": "Progressio kopioitu: {0}.",
 }

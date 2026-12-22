@@ -6175,6 +6175,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "रीहैब और नियंत्रित एक्सरसाइज़ के लिए: हर रेप में पोज़िशन में रुकें। 0 का मतलब बंद।",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "दूसरे रूटीन में भी इस्तेमाल करें",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "नियम, स्टेप और रेप रेंज को {0} में कॉपी करता है। वहाँ सेट, वज़न और आराम जैसे हैं वैसे ही रहते हैं।",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "चालू रहता है। तब नियम, स्टेप और रेप रेंज {0} में भी लागू होते हैं। वहाँ सेट, वज़न और आराम जैसे हैं वैसे ही रहते हैं।",
   "Progression copied to {0}.": "प्रोग्रेशन {0} में कॉपी हो गया।",
 }

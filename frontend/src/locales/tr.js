@@ -6175,6 +6175,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Rehabilitasyon ve kontrollü çalışma için: her tekrarda pozisyonda kal. 0 kapalı demek.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Diğer rutinlerde de kullan",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Kuralı, adımı ve tekrar aralığını {0} içine kopyalar. Oradaki setler, ağırlık ve dinlenmeler olduğu gibi kalır.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Açık kalır. Kural, adım ve tekrar aralığı o zaman {0} içinde de geçerli olur. Oradaki setler, ağırlık ve dinlenmeler olduğu gibi kalır.",
   "Progression copied to {0}.": "İlerleme {0} içine kopyalandı.",
 }

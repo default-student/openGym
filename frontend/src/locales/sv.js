@@ -6222,6 +6222,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "För rehab och kontrollerat arbete: stanna i positionen på varje rep. 0 är av.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Använd även i andra rutiner",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Kopierar regeln, steget och repintervallet till {0}. Set, vikt och vila där förblir som de är.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Förblir på. Regeln, steget och repintervallet gäller då även i {0}. Set, vikt och vila där förblir som de är.",
   "Progression copied to {0}.": "Progression kopierad till {0}.",
 }

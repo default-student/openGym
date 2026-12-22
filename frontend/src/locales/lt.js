@@ -6171,6 +6171,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Reabilitacijai ir kontroliuojamam darbui: kiekviename pakartojime sustok padėtyje. 0 išjungta.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Naudoti ir kitose rutinose",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Nukopijuoja taisyklę, žingsnį ir pakartojimų intervalą į {0}. Serijos, svoris ir poilsis ten lieka kaip buvę.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Lieka įjungta. Taisyklė, žingsnis ir pakartojimų intervalas tada galioja ir čia: {0}. Serijos, svoris ir poilsis ten lieka kaip buvę.",
   "Progression copied to {0}.": "Progresija nukopijuota į {0}.",
 }

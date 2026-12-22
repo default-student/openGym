@@ -6168,6 +6168,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "適合復健和控制訓練：每一下都在該姿勢停住。0 為關閉。",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "也用於其他課表",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "把規則、步長和次數範圍複製到 {0}。那裡的組數、重量和休息保持不變。",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "保持開啟。這樣規則、步長和次數範圍在 {0} 也適用。那裡的組數、重量和休息保持不變。",
   "Progression copied to {0}.": "已將漸進複製到 {0}。",
 }

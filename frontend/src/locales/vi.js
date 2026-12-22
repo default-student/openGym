@@ -6141,6 +6141,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Cho phục hồi chức năng và tập có kiểm soát: dừng ở tư thế mỗi lần lặp. 0 là tắt.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Dùng cả trong các lịch tập khác",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Sao chép quy tắc, bước và khoảng số lần lặp sang {0}. Số hiệp, mức tạ và thời gian nghỉ ở đó giữ nguyên.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Vẫn bật. Khi đó quy tắc, bước và khoảng số lần lặp cũng áp dụng trong {0}. Số hiệp, mức tạ và thời gian nghỉ ở đó giữ nguyên.",
   "Progression copied to {0}.": "Đã sao chép tiến độ sang {0}.",
 };

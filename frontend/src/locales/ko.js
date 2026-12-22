@@ -6175,6 +6175,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "재활과 통제된 운동용: 매 반복마다 그 자세에서 멈춰요. 0이면 꺼짐.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "다른 루틴에도 사용",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "규칙, 단계, 반복 범위를 {0}에 복사해요. 그곳의 세트, 무게, 휴식은 그대로예요.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "계속 켜져 있어요. 그러면 규칙, 단계, 반복 범위가 {0}에도 적용돼요. 그곳의 세트, 무게, 휴식은 그대로예요.",
   "Progression copied to {0}.": "진행 방식을 {0}에 복사했어요.",
 }

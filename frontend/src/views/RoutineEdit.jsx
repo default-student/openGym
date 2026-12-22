@@ -27,6 +27,7 @@ import { markEntryUndone } from '../lib/sync-merge.ts'
 import { speedUnitOf } from '../lib/speed.js'
 import { ROUTINE_POLICIES, POLICY_NAME, POLICY_DESC, profileRule, tmAtFor } from '../lib/progression.ts'
 import { mergeSlotEdit, EDITOR_KEYS } from '../lib/slot-edit.ts'
+import { adoptShared } from '../lib/progression-spread.ts'
 import { ROUTINE_NOTE_MAX, routineNoteOf, setRoutineNote } from '../lib/routine-note.ts'
 import BodyMap from '../components/BodyMap.jsx'
 import { loadOfRoutine, rankOf, MUSCLE_NAME } from '../lib/muscles.ts'
@@ -396,7 +397,12 @@ export default function RoutineEdit() {
   // auto-backup on the way out (not per keystroke) covers the whole editing session, deletion
   // included: this still unmounts after the delete button navigates away.
   useEffect(() => () => useStore.getState().autoBackupNow(), [])
-  const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex) })
+  const edit = fn => update(s => { fn(s.routines.find(x => x.id === id).ex, s) })
+  // A slot made here without its sheet (the picker's "+", a quick replace) of an exercise that
+  // keeps one progression in every routine takes the progression its other slots have
+  // (lib/progression-spread.ts adoptShared). `s` is the plan it is read from. Nothing keeps the
+  // slots the same by itself, so a slot made this way would otherwise start on a rule of its own.
+  const shared = (slot, s) => adoptShared(s.routines, s.progShared, slot, s.routines.find(x => x.id === id), profileRule(s))
   const reorder = useRoutineReorder(r, r?.ex || [], (sourceIndex, targetSlot) => {
     edit(exercises => { reorderRoutineUnit(exercises, sourceIndex, targetSlot) })
   })
@@ -430,7 +436,7 @@ export default function RoutineEdit() {
     const commit = (ex, fn) => {
       picker.close()
       let done = false
-      edit(x => { if (x[i] && x[i].id === openedOn) { x[i] = fn(x[i]); cleanupSg(x); done = true } })
+      edit((x, s) => { if (x[i] && x[i].id === openedOn) { x[i] = fn(x[i], s); cleanupSg(x); done = true } })
       if (done) toast(t('Replaced with “{0}”', exerciseNameText(ex)))
     }
     const picker = exercisePicker((ex, quick) => {
@@ -442,8 +448,12 @@ export default function RoutineEdit() {
       // "+" on the exercise that is already in the slot: nothing to replace, and no toast that
       // says something was.
       if (quick && ex.id === openedOn) { picker.close(); return }
-      if (quick) { commit(ex, current => replaceSlotExercise(current, ex.id, live, id)); return }
-      const next = replaceSlotExercise(slot, ex.id, live, id)
+      // The slot carries the old exercise's rule and step over. Where the new exercise keeps one
+      // progression in every routine, that one goes on top: at once for "+", and before the sheet
+      // opens for a tap, so the sheet shows what the other routines run and not the old exercise's
+      // numbers, which Replace would otherwise send to all of them.
+      if (quick) { commit(ex, (current, s) => shared(replaceSlotExercise(current, ex.id, live, id), s)); return }
+      const next = shared(replaceSlotExercise(slot, ex.id, live, id), live)
       exConfigSheet(ex, next, cfg => commit(ex, current => ({ ...mergeSlotEdit(next, cfg, SLOT_AND_GROUP_KEYS), id: ex.id, ...keepGroup(current) })), null, r, null, null, t('Replace'), { backups: true, slot: i })
     }, { title: t('Replace exercise'), like: openedOn, backups: r.ex[i]?.subs })
   }
@@ -463,7 +473,7 @@ export default function RoutineEdit() {
 
   const addExercise = () => exercisePicker((ex, quick) => {
     if (quick) {
-      edit(x => x.push({ id: ex.id, ...pickedExerciseConfig(ex.id, undefined, useStore.getState().S) }))
+      edit((x, s) => x.push(shared({ id: ex.id, ...pickedExerciseConfig(ex.id, undefined, useStore.getState().S) }, s)))
       toast(t('“{0}” added to {1}', exerciseNameText(ex), r.name))
     } else {
       exConfigSheet(ex, null, cfg => edit(x => { x.push({ id: ex.id, ...cfg }) }), null, r, null, null, undefined, { backups: true })

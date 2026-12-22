@@ -139,6 +139,37 @@ describe('what the server stamps holds in the merge', () => {
       expect(m.bandEx).toEqual({ '0043': true, '0025': true, '0027': true })
     }
   })
+
+  it('per-exercise progShared from an API client and another offline phone both survive the 409 merge', () => {
+    const baseDoc = doc0()
+    const cur = change(baseDoc, T + 1000, S2 => { S2.progShared = { '0043': true } })
+    const phoneB = change(baseDoc, T + 500, S2 => { S2.progShared = { '0027': true } })
+    const apiWrite = clone(cur)
+    apiWrite.progShared = { ...apiWrite.progShared, '0025': true }
+    apiWrite._ts = T + 3000
+    S.stampPut(clone(cur), apiWrite, { overRead: true, now: T + 3000 })
+    expect(apiWrite.edited.progShared).toBeUndefined()
+    expect(apiWrite.edited['progShared.0025']).toBeGreaterThanOrEqual(T + 3000)
+    for (const m of [mergeStates(phoneB, apiWrite), mergeStates(apiWrite, phoneB)]) {
+      expect(m.progShared).toEqual({ '0043': true, '0025': true, '0027': true })
+    }
+  })
+
+  // Off has no entry: the API client's removal is stamped by the server like a change, so the
+  // phone that still holds the flag lets it go.
+  it('a progShared flag an API client switched off stays off on a phone that still held it', () => {
+    const cur = change(doc0(), T + 1000, S2 => { S2.progShared = { '0043': true, '0027': true } })
+    const phone = change(cur, T + 2000, S2 => { S2.restSec = 75 })   // offline, with the flag
+    const apiWrite = clone(cur)
+    delete apiWrite.progShared['0043']
+    apiWrite._ts = T + 3000
+    S.stampPut(clone(cur), apiWrite, { overRead: true, now: T + 3000 })
+    expect(apiWrite.edited['progShared.0043']).toBeGreaterThanOrEqual(T + 3000)
+    for (const m of [mergeStates(phone, apiWrite), mergeStates(apiWrite, phone)]) {
+      expect(m.progShared).toEqual({ '0027': true })
+      expect(m.restSec).toBe(75)
+    }
+  })
 })
 
 describe('the write ids are no setting', () => {

@@ -931,6 +931,52 @@ describe('settings and plan days keep the change made last', () => {
     expect(sinceReset(stale, 1000).bandEx).toEqual({})
   })
 
+  it('progShared is kept per exercise: flags set on two devices both hold, and one switched off stays off', () => {
+    const s0 = base({ _ts: 100, progShared: { '0043': true } })
+    const phone = clone(s0)
+    phone.progShared['0025'] = true
+    phone._ts = 400
+    stampEdits(s0, phone, 400)
+    const desk = clone(s0)
+    desk.progShared['0027'] = true
+    desk._ts = 800
+    stampEdits(s0, desk, 800)
+    expect(phone.edited).toEqual({ 'progShared.0025': 400 })
+    expect(desk.edited).toEqual({ 'progShared.0027': 800 })
+    for (const m of [mergeStates(phone, desk), mergeStates(desk, phone)]) {
+      expect(m.progShared).toEqual({ '0043': true, '0025': true, '0027': true })
+    }
+    // The desktop switches 0043 off, which takes the entry away. The phone, offline, still holds
+    // it and changes a setting later, so its copy is the newer one: the removal wins all the same.
+    const off = clone(desk)
+    delete off.progShared['0043']
+    off._ts = 900
+    stampEdits(desk, off, 900)
+    expect(off.edited['progShared.0043']).toBe(900)
+    const later = clone(phone)
+    later.restSec = 75
+    later._ts = 1200
+    stampEdits(phone, later, 1200)
+    for (const m of [mergeStates(off, later), mergeStates(later, off)]) {
+      expect(m.progShared).toEqual({ '0025': true, '0027': true })
+      expect(m.restSec).toBe(75)
+    }
+  })
+
+  it('progShared merges per exercise on prefer/unstamped fallback and resets with resetIds and legacy sinceReset', () => {
+    const a = base({ _ts: 100, progShared: { '0043': true } })
+    const b = base({ _ts: 200, progShared: { '0025': true } })
+    expect(mergeStates(a, b, { prefer: 'a' }).progShared).toEqual({ '0043': true, '0025': true })
+    expect(mergeStates(a, b).progShared).toEqual({ '0043': true, '0025': true })
+
+    const before = base({ _ts: 900, progShared: { '0043': true } })
+    const reset = base({ _ts: 1000, resetAt: 1000, resetIds: resetIdsOf(before), progShared: { '0025': true } })
+    expect(reset.resetIds.progShared).toEqual(['0043'])
+    const stale = base({ _ts: 1100, progShared: { '0043': true } })
+    expect(mergeStates(reset, stale).progShared).toEqual({ '0025': true })
+    expect(sinceReset(stale, 1000).progShared).toEqual({})
+  })
+
   it('a later change of the same day wins, a removal included', () => {
     const a = onA()
     const next = clone(a)

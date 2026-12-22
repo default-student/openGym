@@ -6178,6 +6178,6 @@ export default {
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Rehabilitációhoz és kontrollált munkához: minden ismétlésnél maradj a pozícióban. 0 = ki.",
   // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
   "Use in other routines too": "Használat más rutinokban is",
-  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Átmásolja a szabályt, a lépést és az ismétlés-tartományt ide: {0}. A sorozatok, a súly és a pihenők ott maradnak, ahogy vannak.",
+  "Stays on. The rule, step and rep range then apply in {0} too. Sets, weight and rests stay as they are there.": "Bekapcsolva marad. A szabály, a lépés és az ismétlés-tartomány ekkor itt is érvényes: {0}. A sorozatok, a súly és a pihenők ott maradnak, ahogy vannak.",
   "Progression copied to {0}.": "Progresszió átmásolva ide: {0}.",
 }

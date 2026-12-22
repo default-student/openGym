@@ -2,6 +2,11 @@ name: Fork Android APK release
 
 on:
   workflow_dispatch:
+  # A fork release of its own: raising the counter in scripts/fork-release.json on main builds
+  # and publishes it at once (1.4.7.1, 1.4.7.2, ...), without waiting for the schedule.
+  push:
+    branches: [main]
+    paths: ['scripts/fork-release.json']
   schedule:
     # Every two days, staggered with the other forks, never on the full hour.
     - cron: '41 2 2-30/2 * *'
@@ -15,13 +20,14 @@ concurrency:
 
 jobs:
   resolve:
-    if: github.repository == 'default-student/openGym' && (github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
+    if: github.repository == 'default-student/openGym' && (github.event_name == 'schedule' || github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     outputs:
       build: ${{ steps.push.outputs.build || steps.resolve.outputs.build }}
       source_sha: ${{ steps.push.outputs.source_sha || steps.resolve.outputs.source_sha }}
       version: ${{ steps.resolve.outputs.version }}
+      release_version: ${{ steps.resolve.outputs.release_version }}
       merge_tag: ${{ steps.resolve.outputs.merge_tag }}
       upstream_sha: ${{ steps.resolve.outputs.upstream_sha }}
     steps:
@@ -84,9 +90,20 @@ jobs:
         with:
           ref: ${{ needs.resolve.outputs.source_sha }}
       - name: Set APK version
+        env:
+          RELEASE_VERSION: ${{ needs.resolve.outputs.release_version }}
         run: |
-          VERSION="$(node -p "require('./frontend/package.json').version")"
-          echo "APK_VERSION=$VERSION" >> "$GITHUB_ENV"
+          set -euo pipefail
+          # The upstream version, or that version with the fork's own release number behind it
+          # (1.4.7.1, scripts/fork-release.json). Nothing else may come out of the resolver.
+          BASE="$(node -p "require('./frontend/package.json').version")"
+          bad() { echo "::error::Release version '$RELEASE_VERSION' does not belong to package version '$BASE'."; exit 1; }
+          case "$RELEASE_VERSION" in
+            "$BASE") ;;
+            "$BASE".*) case "${RELEASE_VERSION#"$BASE".}" in ''|0*|*[!0-9]*) bad ;; esac ;;
+            *) bad ;;
+          esac
+          echo "APK_VERSION=$RELEASE_VERSION" >> "$GITHUB_ENV"
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 26
@@ -99,6 +116,21 @@ jobs:
       - uses: gradle/actions/setup-gradle@3f5f9adaf7d9fecd50b5935e54106014257a94e6 # v6.4.0
       - run: npm ci --ignore-scripts --no-audit --no-fund
         working-directory: frontend
+      - name: Stamp the fork release number into this build
+        run: |
+          set -euo pipefail
+          # Only in this checkout, never committed: package.json and build.gradle keep the upstream
+          # version in the repository, so an upstream merge never conflicts on them. The app reads
+          # its version from package.json (vite.config.js), Android shows versionName. versionCode
+          # stays the upstream one: Android installs the same code over itself, and a code of our
+          # own could end up above the next upstream version's.
+          BASE="$(node -p "require('./frontend/package.json').version")"
+          if [ "$APK_VERSION" != "$BASE" ]; then
+            node -e 'const fs = require("fs"), f = "frontend/package.json", p = JSON.parse(fs.readFileSync(f, "utf8")); p.version = process.env.APK_VERSION; fs.writeFileSync(f, JSON.stringify(p, null, 2) + "\n")'
+            sed -i "s/versionName \"$BASE\"/versionName \"$APK_VERSION\"/" frontend/android/app/build.gradle
+          fi
+          test "$(node -p "require('./frontend/package.json').version")" = "$APK_VERSION"
+          grep -q "versionName \"$APK_VERSION\"" frontend/android/app/build.gradle
       - name: Build the mobile bundle
         env:
           VITE_APK_UPDATE_REPO: default-student/openGym
@@ -117,8 +149,7 @@ jobs:
           test -n "$ANDROID_KEYSTORE_B64"
           test -n "$ANDROID_KEYSTORE_PASSWORD"
           test -n "$ANDROID_KEY_ALIAS"
-          VERSION="$(node -p "require('./frontend/package.json').version")"
-          APK="$RUNNER_TEMP/openGym-$VERSION.apk"
+          APK="$RUNNER_TEMP/openGym-$APK_VERSION.apk"
           UNSIGNED="frontend/android/app/build/outputs/apk/sideload/release/app-sideload-release-unsigned.apk"
           BT="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)"
           printf '%s' "$ANDROID_KEYSTORE_B64" | base64 --decode > "$RUNNER_TEMP/openGym-LH-release.jks"
@@ -133,7 +164,6 @@ jobs:
           sha256sum "$APK" > "$APK.sha256"
           echo "APK_PATH=$APK" >> "$GITHUB_ENV"
           echo "APK_SHA_PATH=$APK.sha256" >> "$GITHUB_ENV"
-          echo "APK_VERSION=$VERSION" >> "$GITHUB_ENV"
           rm -f "$RUNNER_TEMP/openGym-LH-release.jks" "$RUNNER_TEMP/openGym-LH-aligned.apk"
       - name: Publish one APK on the fork release
         env:

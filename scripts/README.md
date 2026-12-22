@@ -23,7 +23,20 @@ every two days at 02:41 UTC. It only acts in `default-student/openGym` and merge
 release commit when its frontend version is newer. The fork owns `.github/workflows/`: the merge runs
 with `--no-commit` and puts that tree back to its pre-merge state, so upstream workflows never return.
 It builds only for a new upstream version or a release without an APK; a version with an APK is
-skipped. If a build fails, start the workflow again by hand; it reuses the release without an APK. A conflict outside
+skipped. If a build fails, start the workflow again by hand; it reuses the release without an APK.
+
+The fork's own changes are released under a fourth number on top of the upstream version: 1.4.7.1
+is the first fork release after upstream 1.4.7. `scripts/fork-release.json` holds the counter,
+`{"base": "1.4.7", "rev": 1}`. To release what is on `main`, raise `rev` (and set `base` to the
+version in `frontend/package.json`) and push: that push starts the workflow, which builds the APK
+and publishes it as release `v1.4.7.1`. The counter only counts for the `base` it names, so after
+the next upstream merge the release is plain `v1.4.8` again and `rev` starts over at 1. The number
+is stamped into the build only (app version and Android `versionName`); `package.json` and
+`build.gradle` keep the upstream version in the repository and `versionCode` stays the upstream
+one. The app's update check reads the fourth number (`frontend/src/lib/update.js` compareSemver),
+so a phone on 1.4.7.1 is offered 1.4.7.2. A build from before that (plain 1.4.7 and older) only
+sees the next upstream version and has to be updated to a fork release by hand once. Never replace
+the APK of a published release. A conflict outside
 `.github/workflows/` creates the branch `sync-conflict/<tag>` and fails once; later runs skip that
 version with a warning until you merge by hand and delete the branch. Resolver decision tests:
 `python3 scripts/test-fork-apk-release.py`.

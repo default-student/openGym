@@ -30,11 +30,14 @@ export const RELEASES_PAGE = `https://github.com/${REPO}/releases/latest`
  * unnoticed. Semver says the metadata plays no part in precedence, so "1.3.7+anything" and
  * "1.3.7" are the same version here. Dropped on both operands, so it holds whichever side
  * carries it.
+ *
+ * Fork: a fourth number is the fork's own release on top of an upstream version ("1.4.7.1",
+ * scripts/fork-release.json). Absent reads as 0, so 1.4.7 < 1.4.7.1 < 1.4.8.
  */
 export function compareSemver(a, b) {
   const pa = a.replace(/^v/, '').split('+')[0].split('.').map(Number)
   const pb = b.replace(/^v/, '').split('+')[0].split('.').map(Number)
-  for (let i = 0; i < 3; i++) {
+  for (let i = 0; i < 4; i++) {
     const diff = (pa[i] || 0) - (pb[i] || 0)
     if (diff > 0) return 1
     if (diff < 0) return -1

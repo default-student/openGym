@@ -22,7 +22,27 @@ def version_key(value):
     return (int(major), int(minor), int(patch), 1 if prerelease is None else 0, identifiers)
 
 
-def resolve(local_version, releases, target_version, fork_release, upstream_sha=""):
+def fork_revision(local_version, config):
+    """The fork's own release number on top of `local_version`, 0 for a plain upstream version.
+
+    `config` is scripts/fork-release.json: {"base": "1.4.7", "rev": 1}. The counter only counts
+    for the upstream version it names, so it falls back to 0 by itself once a newer upstream
+    version is merged.
+    """
+    if not isinstance(config, dict) or config.get("base") != local_version:
+        return 0
+    rev = config.get("rev", 0)
+    if isinstance(rev, bool) or not isinstance(rev, int) or rev < 0:
+        raise ValueError(f"fork-release.json: rev must be a whole number from 0, got {rev!r}")
+    return rev
+
+
+def release_version(version, rev):
+    """1.4.7 for the upstream version itself, 1.4.7.1 for the fork's first release on top."""
+    return f"{version}.{rev}" if rev else version
+
+
+def resolve(local_version, releases, target_version, fork_release, upstream_sha="", rev=0):
     stable = []
     for release in releases:
         tag = release.get("tag_name", "")
@@ -34,8 +54,11 @@ def resolve(local_version, releases, target_version, fork_release, upstream_sha=
     upstream = max(stable, key=lambda item: item[0])[1]
     merge_tag = upstream["tag_name"] if version_key(target_version) > version_key(local_version) else ""
     has_apk = any(asset.get("name", "").lower().endswith(".apk") for asset in (fork_release or {}).get("assets", []))
+    # A version that is merged first starts without fork releases of its own.
+    rev = 0 if merge_tag else rev
     return {"build": "false" if has_apk else "true", "merge_tag": merge_tag,
-            "version": target_version, "source_sha": os.environ.get("GITHUB_SHA", ""),
+            "version": target_version, "release_version": release_version(target_version, rev),
+            "source_sha": os.environ.get("GITHUB_SHA", ""),
             "upstream_sha": upstream_sha if merge_tag else ""}
 
 
@@ -66,18 +89,23 @@ def main():
             immutable_package = subprocess.run(["git", "show", f"{upstream_sha}:frontend/package.json"], check=True, text=True, capture_output=True).stdout
             if json.loads(immutable_package)["version"] != upstream_version:
                 raise ValueError("Fetched upstream release tag does not match the API package version")
+        merging = version_key(target_version) > version_key(local_version)
+        config_path = Path("scripts/fork-release.json")
+        config = json.loads(config_path.read_text()) if config_path.exists() else None
+        rev = 0 if merging else fork_revision(local_version, config)
+        tag = "v" + release_version(target_version, rev)
         fork_release = None
         try:
-            fork_release = api_json(f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/tags/v{target_version}")
+            fork_release = api_json(f"repos/{os.environ['GITHUB_REPOSITORY']}/releases/tags/{tag}")
         except subprocess.CalledProcessError as error:
             if "HTTP 404" not in error.stderr:
                 raise
-        result = resolve(local_version, upstream, target_version, fork_release, upstream_sha)
+        result = resolve(local_version, upstream, target_version, fork_release, upstream_sha, rev)
         result["source_sha"] = subprocess.run(["git", "rev-parse", "HEAD"], check=True, text=True, capture_output=True).stdout.strip()
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
             for key, value in result.items():
                 output.write(f"{key}={value}\n")
-        print(f"Upstream latest stable: {upstream_tag}; package: v{target_version}; local: v{local_version}; build: {result['build']}")
+        print(f"Upstream latest stable: {upstream_tag}; package: v{target_version}; local: v{local_version}; release: v{result['release_version']}; build: {result['build']}")
         return
     raise SystemExit("Usage: fork-apk-release.py resolve")
 

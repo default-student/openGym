@@ -6173,4 +6173,8 @@ export default {
   "Hold each rep (s)": "हर रेप में होल्ड (सेकंड)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "हर रेप: पोज़िशन में जाएँ, {0} सेकंड होल्ड करें, फिर आराम पर लौटें। वर्कआउट में गाइड आपके लिए गिनती करता है।",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "रीहैब और नियंत्रित एक्सरसाइज़ के लिए: हर रेप में पोज़िशन में रुकें। 0 का मतलब बंद।",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "दूसरे रूटीन में भी इस्तेमाल करें",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "नियम, स्टेप और रेप रेंज को {0} में कॉपी करता है। वहाँ सेट, वज़न और आराम जैसे हैं वैसे ही रहते हैं।",
+  "Progression copied to {0}.": "प्रोग्रेशन {0} में कॉपी हो गया।",
 }

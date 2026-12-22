@@ -6104,4 +6104,8 @@ export default {
   "Hold each rep (s)": "各レップのキープ（秒）",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "各レップ：姿勢をとって{0}秒キープし、元に戻す。ワークアウト中はガイドが数えてくれます。",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "リハビリやコントロール重視の練習に：各レップでその姿勢で止まります。0でオフ。",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "他のルーティンにも使う",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "ルール、ステップ、レップ範囲を{0}にコピーします。そちらのセット、重量、休憩はそのままです。",
+  "Progression copied to {0}.": "プログレッションを{0}にコピーしました。",
 }

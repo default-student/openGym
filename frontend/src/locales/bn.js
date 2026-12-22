@@ -6252,4 +6252,8 @@ export default {
   "Hold each rep (s)": "প্রতি রেপে ধরে রাখা (সেকেন্ড)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "প্রতি রেপ: পজিশনে যান, {0} সেকেন্ড ধরে রাখুন, তারপর বিশ্রামে ফিরুন। ওয়ার্কআউটে গাইড আপনার হয়ে গুনে দেয়।",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "রিহ্যাব ও নিয়ন্ত্রিত ব্যায়ামের জন্য: প্রতি রেপে পজিশনে থামুন। 0 মানে বন্ধ।",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "অন্য রুটিনেও ব্যবহার করুন",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "নিয়ম, ধাপ ও রেপ রেঞ্জ {0}-এ কপি করে। সেখানে সেট, ওজন ও বিশ্রাম যেমন আছে তেমনই থাকে।",
+  "Progression copied to {0}.": "প্রোগ্রেশন {0}-এ কপি হয়েছে।",
 }

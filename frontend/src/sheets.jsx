@@ -93,6 +93,7 @@ import { isBellEx, dbLoadOf, dbLoadFor, withDbLoad, entryDbLoad, currentDbLoad, 
 import { nextStep } from './lib/weight-step.js'
 import { mergeSlotEdit } from './lib/slot-edit.ts'
 import { policyFor, profileRule, defaultIncrement, weightIncrement, POLICIES_FOR, POLICY_NAME, POLICY_DESC, MAX_BW_SETS, MAX_TRIPLE_SETS, DENSITY_FLOOR, dupReps } from './lib/progression.ts'
+import { spreadTargets, spreadNames, spreadProgression } from './lib/progression-spread.ts'
 import { normalizeRepRange } from './lib/rep-range.js'
 import { isBackoff, backoffWeights, backoffPctAt, BACKOFF_PCT_MIN, BACKOFF_PCT_MAX } from './lib/backoff.js'
 import { isTmPolicy, tmParams, TM_DEFAULTS, TM_FACTOR } from './lib/training-max.ts'
@@ -2775,7 +2776,7 @@ function BackupsSheet({ ex, slot, routine, subs: initial, configs: initialConfig
 // anyway (lib/log-workout.js LOG_LIMITS). Typing more settles on the limit when the field is left.
 const PLAN_MAX_SETS = 50
 const PLAN_MAX_REPS = 1000
-function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, initial, saveLabel, backupsEditable, freestyle, keepOnClose }) {
+function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, initial, saveLabel, backupsEditable, freestyle, keepOnClose, slot }) {
   // Shown and typed in the exercise's own weight unit when it has one (#657, lib/ex-unit.js); the
   // config it opened with and the one it saves are in the profile's.
   const live = useStore(s => s.S)
@@ -2908,8 +2909,36 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
       ? { ...next, ...normalizeRepRange(next.reps, next.repsMin, isPerSide(next) ? 2 : 1) }
       : next
   })
+  // The same exercise elsewhere in the plan (lib/progression-spread.ts, #1561): in the routine
+  // editor the progression saved here can be copied to its other slots, once, on Save. The slot
+  // being edited (`slot`, its index in `routine`) is not one of them.
+  const skipSlot = routine && Number.isInteger(slot) ? { rid: routine.id, index: slot } : null
+  const spreadOffered = !!(backupsEditable && routine && !ruleless && !pyramid && (POLICIES_FOR[mode] || []).length > 1)
+  const spreadTo = spreadOffered ? spreadTargets(live.routines, ex.id, mode, skipSlot, perSide) : []
+  const spreadPlaces = list => spreadNames(list, t('Routine')).join(', ')
+  const [spread, setSpread] = useState(false)
   // Back in the profile's unit, a number shown and left alone kept exactly as it was stored.
-  const saveAs = out => onSave(storedTarget(useStore.getState().S, ex.id, out, seedStored))
+  const saveAs = out => {
+    const stored = storedTarget(useStore.getState().S, ex.id, out, seedStored)
+    onSave(stored)
+    if (!spread || !spreadTo.length) return
+    // After the slot itself is saved, from the plan as it is now: the slot's own routine (its
+    // rule may have changed since the sheet opened) and the profile's rule. Only when the save
+    // landed: a replace gives up when a sync changed the slot under the open sheet, and what was
+    // never saved is not copied either.
+    const now = useStore.getState().S
+    const ownOf = s => (s.routines || []).find(x => x.id === routine.id)
+    const own = ownOf(now)
+    const landed = own && (skipSlot ? own.ex?.[skipSlot.index]?.id === ex.id : (own.ex || []).some(e => e && e.id === ex.id))
+    if (!landed) return
+    // Tried on a copy first: slots that already say the same are left alone, and a plan that is
+    // not changed is not written, stamped or synced.
+    const copy = s => spreadProgression(s.routines, ex.id, stored, ownOf(s) || own, profileRule(s), skipSlot)
+    if (!copy({ ...now, routines: JSON.parse(JSON.stringify(now.routines || [])) }).length) return
+    let copied = []
+    update(s => { copied = copy(s) })
+    if (copied.length) toast(t('Progression copied to {0}.', spreadPlaces(copied)))
+  }
   const save = () => {
     if (progressionStepInvalid) return
     done.current = true
@@ -3495,6 +3524,13 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
     {pyramid
       ? <div className="small dim" style={{ marginBottom: 18 }}>{t('Weight is up to you: pyramid sets are not progressed automatically.')}</div>
       : <ProgressionFields ex={ex} mode={mode} c={c} setC={setC} routine={routine} unit={st.unit} perSide={perSide} bw={bw} fallback={profileRule(st)} freestyle={routine ? false : freestyle} />}
+    {/* Off each time the sheet opens: a copy over other routines is asked for, never remembered. */}
+    {spreadTo.length > 0 && <div className="sect-b" style={{ marginBottom: 18 }}>
+      <Row icon="copy" iconTint="var(--acc)" title={t('Use in other routines too')}
+        subtitle={t('Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.', spreadPlaces(spreadTo))}>
+        <Switch checked={spread} onChange={v => setSpread(!!v)} />
+      </Row>
+    </div>}
     <textarea className="input" rows={3} maxLength={500} style={{ marginBottom: 18 }}
       placeholder={t('Note (optional): loading cues, "bar only, then +1 plate/side each set", anything worth remembering')}
       value={c.note || ''} onChange={e => setC(x => ({ ...x, note: e.target.value }))} />
@@ -3512,7 +3548,8 @@ function ExConfig({ ex, existing, onSave, onDelete, onReplace, close, routine, i
 }
 // `opts.backups`: the routine editor's sheet, where the slot's planned substitutes are picked.
 // `opts.keepOnClose`: the live workout's, which saves a changed draft however it is closed (#1079).
-export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} freestyle={opts.freestyle === 'add' || opts.freestyle === 'edit' ? opts.freestyle : false} keepOnClose={!!opts.keepOnClose} close={close} />)
+// `opts.slot`: the index in `routine` of the slot being edited, left out of a progression copy.
+export const exConfigSheet = (ex, existing, onSave, onDelete, routine, initial, onReplace, saveLabel, opts = {}) => ui().openSheet(close => <ExConfig ex={ex} existing={existing} initial={initial} onSave={onSave} onDelete={onDelete} onReplace={onReplace} routine={routine} saveLabel={saveLabel} backupsEditable={!!opts.backups} freestyle={opts.freestyle === 'add' || opts.freestyle === 'edit' ? opts.freestyle : false} keepOnClose={!!opts.keepOnClose} slot={Number.isInteger(opts.slot) ? opts.slot : null} close={close} />)
 
 /* ============================ glyph picker ============================ */
 // Grouped by what the glyph means for a training day, so picking one is a scan

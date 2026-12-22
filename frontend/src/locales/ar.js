@@ -6228,4 +6228,8 @@ export default {
   "Hold each rep (s)": "الثبات في كل تكرار (ث)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "كل تكرار: اتخذ الوضعية، اثبت {0} ث، ثم عُد للراحة. أثناء التمرين يعدّ الدليل عنك.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "لإعادة التأهيل والتمارين المضبوطة: توقف في الوضعية في كل تكرار. 0 يعني إيقاف.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "استخدمه في روتينات أخرى أيضًا",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "ينسخ القاعدة والخطوة ونطاق التكرارات إلى {0}. تبقى المجموعات والوزن والراحة كما هي هناك.",
+  "Progression copied to {0}.": "تم نسخ التدرّج إلى {0}.",
 }

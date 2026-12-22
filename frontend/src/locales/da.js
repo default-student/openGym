@@ -6113,4 +6113,8 @@ export default {
   "Hold each rep (s)": "Hold i hver gentagelse (sek.)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Hver gentagelse: ind i positionen, hold {0} sek., tilbage til hvile. Under træningen tæller en guide for dig.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Til genoptræning og kontrolleret arbejde: bliv i positionen i hver gentagelse. 0 er slået fra.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "Brug også i andre rutiner",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Kopierer reglen, trinnet og gentagelsesintervallet til {0}. Sæt, vægt og pauser forbliver som de er der.",
+  "Progression copied to {0}.": "Progression kopieret til {0}.",
 }

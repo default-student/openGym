@@ -6176,4 +6176,8 @@ export default {
   "Hold each rep (s)": "Tartás ismétlésenként (mp)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Minden ismétlés: pozícióba, tartsd {0} mp-ig, vissza nyugalomba. Edzés közben egy útmutató számol helyetted.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Rehabilitációhoz és kontrollált munkához: minden ismétlésnél maradj a pozícióban. 0 = ki.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "Használat más rutinokban is",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Átmásolja a szabályt, a lépést és az ismétlés-tartományt ide: {0}. A sorozatok, a súly és a pihenők ott maradnak, ahogy vannak.",
+  "Progression copied to {0}.": "Progresszió átmásolva ide: {0}.",
 }

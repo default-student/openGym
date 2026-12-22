@@ -6170,4 +6170,8 @@ export default {
   "Hold each rep (s)": "Утримання в кожному повторі (с)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Кожен повтор: у позицію, утримуй {0} с, назад у спокій. На тренуванні підказка рахує за тебе.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Для реабілітації та контрольованої роботи: завмирай у позиції на кожному повторі. 0 = вимк.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "Використовувати й в інших програмах",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Копіює правило, крок і діапазон повторів у {0}. Підходи, вага й відпочинок там лишаються як є.",
+  "Progression copied to {0}.": "Прогресію скопійовано в {0}.",
 }

@@ -6169,4 +6169,8 @@ export default {
   "Hold each rep (s)": "Išlaikymas kiekviename pakartojime (s)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Kiekvienas pakartojimas: į padėtį, išlaikyk {0} s, atgal į ramybę. Treniruotėje vedlys skaičiuoja už tave.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Reabilitacijai ir kontroliuojamam darbui: kiekviename pakartojime sustok padėtyje. 0 išjungta.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "Naudoti ir kitose rutinose",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Nukopijuoja taisyklę, žingsnį ir pakartojimų intervalą į {0}. Serijos, svoris ir poilsis ten lieka kaip buvę.",
+  "Progression copied to {0}.": "Progresija nukopijuota į {0}.",
 }

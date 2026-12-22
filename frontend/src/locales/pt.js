@@ -6173,4 +6173,8 @@ export default {
   "Hold each rep (s)": "Manter cada repetição (s)",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "Cada repetição: vai à posição, mantém {0} s, volta ao repouso. No treino, um guia conta por ti.",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "Para reabilitação e trabalho controlado: fica na posição em cada repetição. 0 desliga.",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "Usar também noutras rotinas",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "Copia a regra, o passo e o intervalo de repetições para {0}. As séries, o peso e os descansos lá ficam como estão.",
+  "Progression copied to {0}.": "Progressão copiada para {0}.",
 }

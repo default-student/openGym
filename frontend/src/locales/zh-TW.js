@@ -6166,4 +6166,8 @@ export default {
   "Hold each rep (s)": "每下維持（秒）",
   "Every rep: into position, hold {0} s, back to rest. The workout has a guide that counts it.": "每一下：到位，維持 {0} 秒，回到放鬆。訓練中會有引導幫你計數。",
   "For rehab and control work: stop in the position on every rep. 0 is off.": "適合復健和控制訓練：每一下都在該姿勢停住。0 為關閉。",
+  // --- Routine editor: copy an exercise's progression to its other routines (#1561, #2019) ---
+  "Use in other routines too": "也用於其他課表",
+  "Copies the rule, step and rep range to {0}. Sets, weight and rests stay as they are there.": "把規則、步長和次數範圍複製到 {0}。那裡的組數、重量和休息保持不變。",
+  "Progression copied to {0}.": "已將漸進複製到 {0}。",
 }
